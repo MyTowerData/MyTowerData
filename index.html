@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signals in the Static — Datamined Roadmap</title>
+<style>
+  :root{
+    --bg:#0a0e17; --panel:#121826; --panel2:#1a2234; --ink:#e6ecf5;
+    --muted:#8b98b0; --line:#26304a; --accent:#4fd1c5; --accent2:#f6ad55;
+    --live:#48bb78; --soon:#f6ad55; --dev:#ed64a6; --dorm:#718096;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#070a12,#0a0e17 40%);color:var(--ink);
+    font:16px/1.6 "Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1000px;margin:0 auto;padding:32px 22px 80px}
+  header.hero{padding:46px 34px;border-radius:18px;position:relative;overflow:hidden;
+    background:radial-gradient(1200px 300px at 15% -20%,#13233b,transparent),
+               linear-gradient(135deg,#101a2e,#0c1320);border:1px solid var(--line)}
+  header.hero:before{content:"";position:absolute;inset:0;opacity:.35;
+    background:repeating-linear-gradient(90deg,transparent 0 38px,#ffffff08 38px 39px)}
+  .kicker{letter-spacing:.28em;text-transform:uppercase;color:var(--accent);font-size:12px;font-weight:700}
+  h1{font-size:2.5rem;line-height:1.12;margin:.35em 0 .2em;
+    background:linear-gradient(90deg,#e6ecf5,#7fe3d8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);max-width:70ch;font-size:1.02rem}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .chip{font-size:12.5px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:#0e1626;color:#c7d2e5}
+  .chip b{color:var(--accent)}
+  h2{font-size:1.5rem;margin:44px 0 6px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  h2 .n{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:10px}
+  h3{font-size:1.14rem;margin:26px 0 4px;color:#dfe7f4}
+  p.lead{color:var(--muted)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:16px 0}
+  .card.hi{border-color:#2c3e63;box-shadow:0 0 0 1px #16233d inset}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:#a9b6cf;font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+  td code,code.k{background:#0c1424;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12.5px;color:#9fe6db}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.03em;padding:2px 9px;border-radius:999px}
+  .t-live{background:#122a1c;color:var(--live);border:1px solid #1f5138}
+  .t-soon{background:#2c220f;color:var(--soon);border:1px solid #5c4519}
+  .t-dev{background:#2c1424;color:var(--dev);border:1px solid #5e2748}
+  .t-dorm{background:#1b212c;color:var(--dorm);border:1px solid #333d4d}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}h1{font-size:2rem}}
+  .quote{border-left:3px solid var(--accent);padding:2px 0 2px 14px;color:#c3cee0;font-style:italic;margin:8px 0}
+  .id{color:#7f8ba3;font-variant-numeric:tabular-nums}
+  .conf{font-size:12px;color:var(--muted)}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 0;font-size:13px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .callout{background:linear-gradient(135deg,#14243a,#101827);border:1px solid #2a3a5c;border-radius:14px;padding:18px 22px;margin:20px 0}
+  .verproj{display:grid;grid-template-columns:auto 1fr;gap:12px 18px;align-items:center;margin-top:10px}
+  .verproj .v{font-weight:800;color:var(--accent2);font-size:1.05rem;white-space:nowrap}
+  footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);color:#6b7690;font-size:12.5px}
+  .small{font-size:12.5px;color:var(--muted)}
+  ul.tight{margin:6px 0 6px 0;padding-left:20px}
+  ul.tight li{margin:3px 0}
+  .rev{background:#241a10;border:1px solid #5c4519;border-radius:10px;padding:12px 16px;margin:14px 0;font-size:13.5px;color:#f0d9b5}
+  .cf{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;padding:2px 8px;border-radius:6px;border:1px solid;white-space:nowrap}
+  .cf-confirmed{background:#0f2a1c;color:#67e8b0;border-color:#1f5138}
+  .cf-high{background:#10222e;color:#6fd6e6;border-color:#245264}
+  .cf-moderate{background:#2a230f;color:#f0c674;border-color:#5c4519}
+  .cf-tentative{background:#241a24;color:#d79bd7;border-color:#4a2f4a}
+  .cfkey{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 0;font-size:12.5px;color:var(--muted);align-items:center}
+  @media print {
+    *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+    body{ background:#0a0e17 !important; }
+    .wrap{ max-width:none; padding:14px 20px 24px; }
+    header.hero, .card, .callout, .rev{ break-inside:avoid; }
+    h2{ break-after:avoid; }
+  }
+  @page{ margin:14mm; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">Static Client Datamine · Neutral Findings Dossier · Build 28.3.0 · July 2026</div>
+  <h1>Signals in the Static</h1>
+  <p class="sub">A reverse-engineering survey of <b>The Tower — Idle Tower Defense</b> build
+  <b>28.3.0</b>, cataloguing content present in the shipped client's code and data but not yet live:
+  unreleased module unique-effects, a staged card, and the state of the Guardian chip roster.</p>
+  <div class="meta">
+    <span class="chip">Client <b>28.3.0</b> · code <b>1051</b></span>
+    <span class="chip">Engine <b>Unity 6000.3.15f1</b></span>
+    <span class="chip">Runtime <b>IL2CPP</b> · metadata <b>v39</b></span>
+    <span class="chip">Sources: <b>il2cpp dump + I2 localization + 6-build diff</b></span>
+    <span class="chip">Live-server probing: <b>none</b></span>
+  </div>
+</header>
+
+<div class="legend">
+  <span><i class="dot" style="background:var(--live)"></i> Live in 28.3</span>
+  <span><i class="dot" style="background:var(--soon)"></i> Staged / imminent</span>
+  <span><i class="dot" style="background:var(--dev)"></i> In development (incomplete)</span>
+  <span><i class="dot" style="background:var(--dorm)"></i> Dormant / cut</span>
+</div>
+<div class="cfkey">Confidence:
+  <span class="cf cf-confirmed">Confirmed</span>
+  <span class="cf cf-high">High</span>
+  <span class="cf cf-moderate">Moderate</span>
+  <span class="cf cf-tentative">Tentative</span>
+  <span class="small">(defined in §00)</span>
+</div>
+
+<!-- ============================ METHOD ============================ -->
+<h2><span class="n">00</span>How this was derived</h2>
+<div class="card">
+<p class="lead" style="margin-top:0">All findings come from static analysis of the shipped APK only — no live servers,
+accounts, or network traffic were touched. Three sources were correlated:</p>
+<ul class="tight">
+  <li><b>Full IL2CPP code dump</b> — every class, enum, field and method (~327k lines) recovered
+    from <code>libil2cpp.so</code> + <code>global-metadata.dat</code> (metadata version 39, a
+    format newer than any off-the-shelf tool supported, requiring a current-generation dumper).</li>
+  <li><b>I2 Localization table</b> — 3,809 term slots (3,684 filled) extracted from the game's
+    localization asset. Term IDs are assigned roughly chronologically, so the <em>highest IDs
+    reveal the most recently authored content</em>.</li>
+  <li><b>Cross-version diff</b> — the localization tables of <b>six builds</b> (27.4.5 → 28.3.0) were extracted
+    and compared to measure authoring velocity and calibrate the staged→live lead time (see §06).</li>
+</ul>
+<p class="small"><b>Classification rule (refined):</b> an item's <em>type</em> (module vs. ability chip vs. card)
+is judged by localization structure and effect domain — modules and their unique-effects appear as a
+<em>name block followed by an effect block</em> and modify tower combat mechanics; ability chips carry
+<code>Multiplier</code>/<code>Cooldown</code> sub-terms and govern the Guardian pet; cards carry a
+<em>Mastery</em> term. An item's <em>readiness</em> is judged by combat code: a live effect has named
+runtime fields (e.g. <code>amplifyingStrikeDamage</code>); an unreleased one has none. Localization
+<em>adjacency</em> is treated as weak evidence.</p>
+<p class="small"><b>Confidence scale.</b> Each staged/interpretive finding carries one of four levels —
+<span class="cf cf-confirmed">Confirmed</span> (client-proven and/or corroborated by multiple independent
+sources) · <span class="cf cf-high">High</span> (several converging signals, at most one inferential step) ·
+<span class="cf cf-moderate">Moderate</span> (a supported inference with a known dependency or small sample) ·
+<span class="cf cf-tentative">Tentative</span> (single or weak signal; explicitly speculative). Live-baseline /
+"surveyed clean" findings are all <span class="cf cf-confirmed">Confirmed</span> and are not individually badged.</p>
+<p class="small"><b>Limitations.</b> Static analysis only. In-asset balance <em>values</em> are zeroed (fed by
+remote config at runtime), so numeric magnitudes are not recoverable — identities, counts and structure are.
+The community wiki is used only as a secondary cross-check. Conclusions drawn from a real player save are
+included, but the raw save is withheld (it contains account PII).</p>
+<p class="small"><b>Facets surveyed and found fully live (no staged content) — all <span class="cf cf-confirmed">Confirmed</span>:</b></p>
+<ul class="tight" style="margin-top:2px">
+  <li><b>Workshop</b> — the client's 48 <code>AutoplayerProfile</code> upgrade fields map one-to-one to the live
+    Attack (17 stats / 10 groups), Defense (18) and Utility (13) workshop upgrades. This also closes a loop on
+    the module candidates: the mechanics their two written effects modify (Rapid Fire, Rend Armor, Orbs) are all
+    <em>live, complete</em> workshop stats — consistent with module unique-effects (which enhance existing
+    workshop mechanics) and inconsistent with the four being new workshop upgrades themselves.</li>
+  <li><b>The Vault (tech trees)</b> — no new node. The <code>TechTreeStat</code> enum holds 62 nodes; they map
+    exactly to the two live trees — 40 in the Power tree (Tower type) and 22 in the Harmony tree (Utility type),
+    every one present in the published tree diagrams. <code>TechTreeType</code> has only two values (Tower,
+    Utility), so there is no hidden third tree, and nothing Vault-related appears in the newest term cluster.</li>
+  <li><b>Currencies</b> — no new currency. <code>CurrencyType</code> terminates at Bits (11) and the fuller
+    <code>DevPanelCurrencyTypes</code> at Core-shards (15); both hold only established currencies (Cash, Coins,
+    Gems, Stones, Medals, Cells, Keys, Tokens, Bits, Tournament/Module tickets, Reroll and module shards).
+    Nothing currency-like (no new shard/dust/essence/fragment) appears in the newest term cluster. (The large
+    ISO-code <code>Currency</code> enum is real-world IAP pricing, not game currency.)</li>
+  <li><b>Tournaments</b> — no new bracket, and specifically <b>no tier above Legend</b> (no "Mythic" or other
+    league; "Mythic" exists only as a module rarity, and badge relics stop at LegendBadge). The six live leagues
+    (Copper, Silver, Gold, Platinum, Champion, Legend) are the only ones referenced; nothing tournament-related
+    appears in the newest term cluster and there is no league enum with spare slots. One vestigial string,
+    "<b>Onyx League</b>" (term 580, in the original 576–580 league block), has no code, no badge, and no wiki
+    presence — a legacy/cut name (most likely the pre-release label of what shipped as "Champion League", whose
+    term ID 839 is much later), not upcoming content.</li>
+  <li><b>Ultimate Weapons</b> — roster of nine (Chain Lightning, Smart Missiles, Death Wave, Inner Land Mines,
+    Chrono Field, Golden Tower, Poison Swamp, Black Hole, Spotlight) matches the live list exactly; their
+    enhancement effects map to live UW labs. The <b>Ultimate Weapon Plus</b> tier is also fully live — one named
+    ability per weapon (<code>ultimateWeaponPlusName[]</code> in code): Smite, Cover&nbsp;Fire, Kill&nbsp;Wall,
+    Chrono&nbsp;Loop, Charge&nbsp;Mines, Golden&nbsp;Combo, Death&nbsp;Creep, Consume, Light&nbsp;Range. All nine
+    sit at old term IDs (1196–1204); Golden Combo is provably live (combat code + it appears in a live battle
+    report). Notably the community cost table documents only six of the nine — the datamine surfaces three more
+    (Cover Fire, Charge Mines, Golden Combo), a case of the client running <em>ahead of documentation but still
+    live</em>, not unreleased. Nothing UW-related appears in the newest authored cluster (the only "Ultimate"
+    terms there are the live 28.3 enemy ultimates). Note: "Death Ray" is a card, not a UW.</li>
+</ul>
+</div>
+
+<!-- ============================ HEADLINE ============================ -->
+<div class="callout">
+  <b style="color:var(--accent)">Executive summary</b>
+  <p class="lead" style="margin:6px 0 4px">Build 28.3.0 stages a small, coherent batch of unreleased content —
+  four module unique-effects, a 32nd card (Bastion), an ocean relic set, and a Repair Guardian chip — while
+  every other system surveyed is fully current.</p>
+  <ul class="tight" style="margin-bottom:0">
+    <li><b>Four unreleased module unique-effects</b> — <b>Acceleration Augment, Sentry Protocol, Gilded Sniper,
+      Tactical Barrage</b>: definitely unreleased (absent from the 24-effect module roster, ~230 labs, telemetry
+      and a live battle report; no combat code; only 2 of 4 effect texts written). Assessed as <b>modules by
+      elimination</b> — every other category (Guardian chips, Labs, cards, UW/UW+) is ruled out — plus a naming
+      and effect-domain match. Exact per-type split not established.
+      <span class="tag t-dev">In development</span>
+      <span class="cf cf-confirmed">Unreleased: Confirmed</span> <span class="cf cf-moderate">Type = module: Moderate</span></li>
+    <li><b>Bastion</b> — a new activated <b>defensive card</b> (blocks incoming damage for N waves) with a
+      "Lasting Defenses" mastery. Fully authored in localization; absent from the live 31-card mastery roster,
+      making it the unreleased 32nd card. <span class="tag t-soon">Staged</span> <span class="cf cf-high">High</span></li>
+    <li><b>Repair</b> — a Guardian <b>ability chip</b>: its <code>ChipType</code> enum slot was added in 28.3.0
+      and it is authored in localization (Wall heal + Wall Overheal), but it is not among the six live abilities
+      and has no combat code. <span class="tag t-soon">Staged</span> <span class="cf cf-high">High</span></li>
+    <li><b>Catch, Scare, Rush</b> — ability-chip concepts defined in enum + localization but not live, with no
+      combat code and no wiki presence. <span class="tag t-dorm">Dormant / cut</span> <span class="cf cf-moderate">Moderate</span></li>
+    <li><b>Ocean/reef relic bundle</b> — Manta Ray &amp; Pearl Shell (the final two <code>Relic</code> enum entries)
+      plus Seahorse &amp; Coral Reef cosmetics; newest relic theme, no event attached yet. <span class="tag t-dev">In development</span> <span class="cf cf-high">High</span></li>
+    <li><b>Already shipped in 28.3</b>: module effects Amplifying Strike / Orbital Augment / Restorative Bonus and
+      Primordial Collapse; elite enemies Saboteur / Commander / Overcharge; Tiers 22–24. <span class="tag t-live">Live</span> <span class="cf cf-confirmed">Confirmed</span></li>
+  </ul>
+</div>
+
+<!-- ============================ 01 UNRELEASED MODULES ============================ -->
+<h2><span class="n">01</span>Four unreleased module unique-effects</h2>
+<p class="lead">The released module roster is <b>six unique-effects per type</b> — Cannon 6, Armor 6, Generator 6,
+Core 6 (24 total). Each is an Epic-tier gem-store module (randomised drop) whose unique effect is fixed, with a
+scaling modifier that steps up at Epic → Legendary → Mythic → Ancestral grades. Four additional flavourfully-named
+effects exist in the client but are not wired up.</p>
+<div class="rev">
+<p style="margin:0"><b>Classification — modules, by elimination.</b> <span class="cf cf-moderate">Type = module: Moderate</span>
+&nbsp; These four are assessed as <b>new module unique-effects</b> by eliminating every other category:
+<b>not Guardian chips</b> (chips have no sub-effects, modifiers or enhancements — so no category exists for them
+to belong to — and the six ability chips are verbs, not <code>[Adjective] [Noun]</code> names); <b>not Labs</b>
+(absent from the ~230-lab roster; labs are named descriptively); <b>not cards</b> (no Mastery term); <b>not
+Ultimate Weapons / UW+</b> (those rosters are complete). What remains fits only modules: the naming convention
+matches all 24 live effects, and the two authored effects <em>transform</em> tower mechanics (Rapid Fire / Rend
+Armor / Orbs) — module unique-effect behaviour. Residual caveat: a wholly new content category can never be
+fully excluded from static data, and the exact per-type split of the four is not established.</p>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">Released roster — 6 unique-effects per type (all live)</h3>
+<table>
+<thead><tr><th>Type</th><th>Unique-effects (all live; italic = effect text revised in 28.3)</th></tr></thead>
+<tbody>
+<tr><td><b>Cannon</b></td><td>Astral Deliverance, Being Annihilator, Death Penalty, Havoc Bringer, Shrink Ray, <i>Amplifying Strike</i></td></tr>
+<tr><td><b>Armor</b></td><td>Anti-Cube Portal, Negative Mass Projector, Wormhole Redirector, Space Displacer, Sharp Fortitude, <i>Orbital Augment</i></td></tr>
+<tr><td><b>Generator</b></td><td>Singularity Harness, Galaxy Compressor, Pulsar Harvester, Black Hole Digestor, Project Funding, <i>Restorative Bonus</i></td></tr>
+<tr><td><b>Core</b></td><td>Om Chip, Harmony Conductor, Dimension Core, Multiverse Nexus, Magnetic Hook, <i>Primordial Collapse</i></td></tr>
+</tbody>
+</table>
+<p class="small">Roster cross-checked against a community wiki (secondary source) and confirmed against the
+client's own data — every one of the 24 appears in localization and carries combat code and
+<code>StatType</code> telemetry (i.e. all live). The four italicised effects are <em>pre-existing</em>
+modules whose effect text was revised in 28.3 — not new additions. The naming convention across all 24 is
+uniformly <code>[Adjective] [Noun]</code> / thematic codenames.</p>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3 style="margin-top:0">Module effects live in 28.3 <span class="tag t-live">Live</span></h3>
+    <p class="small">Each has named combat logic and stat tracking
+    (<code>amplifyingStrikeDamage</code>, <code>isOrbitalAugmentEnabled</code>,
+    <code>restorativeBonusSpeedBoost</code>, <code>PrimordialCollapseBlocked</code>).</p>
+    <ul class="tight">
+      <li><b>Amplifying Strike</b> — on Boss/Elite/Fleet kill, +5× Tower Damage for a duration <span class="id">(2727)</span></li>
+      <li><b>Orbital Augment</b> — adds orbiting Electrons dealing % remaining-health damage <span class="id">(2728)</span></li>
+      <li><b>Restorative Bonus</b> — on Recovery Package, +50% Attack Speed (decays 60s) <span class="id">(2729)</span></li>
+      <li><b>Primordial Collapse</b> — Spawn +1 Black Hole; reduce enemy damage in its range <span class="id">(2868)</span></li>
+    </ul>
+  </div>
+  <div class="card hi">
+    <h3 style="margin-top:0">The four unreleased effects <span class="tag t-dev">In development</span></h3>
+    <p class="small">Newest terms in the whole table (3685–3688). None appear in the 24-effect released roster.
+    <b>No combat code, no telemetry</b>, and only <b>two of four</b> effect descriptions written.</p>
+    <table style="margin-top:4px">
+      <thead><tr><th>Candidate</th><th class="id">Term</th></tr></thead>
+      <tbody>
+      <tr><td><b>Acceleration Augment</b></td><td class="id">3685</td></tr>
+      <tr><td><b>Sentry Protocol</b></td><td class="id">3686</td></tr>
+      <tr><td><b>Gilded Sniper</b></td><td class="id">3687</td></tr>
+      <tr><td><b>Tactical Barrage</b></td><td class="id">3688</td></tr>
+      </tbody>
+    </table>
+    <p class="small"><b>The two authored effects</b> (of four) are <em>not</em> name-matched to a specific
+    candidate: <em>"Increase Rapid Fire duration +1.5s; consecutive hits raise the Rend Armor multiplier"</em>
+    and <em>"Orb speed → 0; orbs fire mini-orbs"</em> — both transform tower combat mechanics.</p>
+    <p class="small">No per-type mapping is asserted — the per-type split is a wiki-backed inference over a
+    two-block sample, not established (see the module-catalog section below). <span class="cf cf-tentative">Split: Tentative</span></p>
+  </div>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">The two authored effects (name → effect mapping not yet fixed)</h3>
+<p class="quote">"Increase the duration of Rapid Fire by +1.5s. Consecutive hits on the same target during
+Rapid Fire increase the Rend Armor multiplier by an additional +{0}." <span class="id">— term 3689</span></p>
+<p class="quote">"Orb speed is reduced to zero. Orbs instead fire {0} mini orbs." <span class="id">— term 3690</span></p>
+<p class="small">Both effects modify <b>tower combat mechanics</b> that are confirmed module substats —
+Rapid Fire, Rend Armor and Orbs (terms 2594 / 2588 / 2604) — reinforcing the module classification. The
+other two effects are not authored yet, placing this batch earlier in the pipeline than the Bastion card.</p>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">Two independent cross-checks</h3>
+<table>
+<thead><tr><th>Check</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><b>Known-lab roster</b> (~230 live labs)</td>
+    <td>None of the four appear. Every real lab is named <em>descriptively by function</em>
+    (even flavourful-sounding ones — "Missile Barrage", "Second Wind Blast", "Double Death Ray" — describe
+    their mechanic). No lab uses an abstract codename. <b>Labs ruled out.</b></td></tr>
+<tr><td><b>Run-statistics enum</b> (<code>StatType</code>, the end-of-run report's data source)</td>
+    <td>Tracks every live mechanic including the newest 28.3 content
+    (<code>EnemiesDestroyedByDeathPenalty</code>, <code>EnemiesTaggedByOrbitalAugment</code>,
+    <code>PrimordialCollapseBlocked</code>, <code>EnemiesDestroyed&#8203;Saboteurs/Commanders/Overcharges</code>).
+    <b>No entry exists for any of the four candidates, nor for Bastion</b> — they are not wired into telemetry,
+    matching their lack of combat code.</td></tr>
+</tbody>
+</table>
+<p class="small">Both checks are consistent with the four being <b>unreleased module unique-effects</b>: absent
+from the lab roster (as all module effects are), absent from run telemetry (as all pre-implementation content is),
+and named in the module — not lab — convention.</p>
+</div>
+
+<div class="rev">
+<b>Full classification reasoning.</b> <u>Readiness</u> (that the four are unreleased) is settled by five
+independent signals: absent from the 24-effect module roster, from the ~230-lab roster, from <code>StatType</code>
+telemetry and a live battle report, and no combat code exists. <u>Type</u> (that they are modules) is settled by
+elimination, each category tested against its own discriminator:
+<ul class="tight" style="margin:6px 0">
+  <li><b>Guardian chips — eliminated.</b> The chip system has no sub-effects, modifiers or enhancements, so there
+    is no chip sub-category the four could occupy; and the six live ability chips are verbs (Attack, Fetch…), not
+    <code>[Adjective] [Noun]</code> names. The adjacent "Guardian Chip" label (term 3684) is therefore an
+    unrelated UI string, not a header.</li>
+  <li><b>Labs — eliminated.</b> None of the four appear in the ~230-lab roster, and labs are named descriptively
+    by effect ("Increase Missile flight duration", "Max Rend Armor Multiplier"), never as a flavourful codename
+    with a separate effect line.</li>
+  <li><b>Cards — eliminated.</b> No Mastery term accompanies them; every card carries one.</li>
+  <li><b>Ultimate Weapons / UW+ — eliminated.</b> Both rosters (9 UWs, 9 UW+ abilities) are complete and live.</li>
+  <li><b>Modules — the only fit.</b> Naming matches all 24 live effects; the two authored effects
+    <em>transform</em> tower mechanics (Rapid Fire / Rend Armor / Orbs), which is module unique-effect behaviour;
+    and they sit outside the 24-effect roster, i.e. new.</li>
+</ul>
+Residual caveat: a wholly new content category cannot be excluded from static data alone, and the
+exact per-type split of the four is not established.
+</div>
+
+<div class="callout">
+  <b style="color:var(--accent)">Live battle-report validation (strongest single check)</b>
+  <p class="small" style="margin:8px 0 0">A live end-of-run battle report — the rendered form of the
+  <code>StatType</code> enum — was examined. Crucially, it lists live mechanics <em>even when they were
+  inactive that run, at value 0</em>: <code>Orbital Augment 0</code>, <code>Negative Mass Projector 0</code>,
+  <code>Death Penalty 0</code> (live modules not equipped), <code>Saboteur / Commander / Overcharge 0</code>
+  (live enemies not reached), <code>Attack Chip 0</code>, <code>Bounty Coins 0</code> (live Guardian chips
+  not used). Because a live-but-unused feature still prints at zero, the <b>complete absence</b> of
+  Acceleration Augment, Sentry Protocol, Gilded Sniper, Tactical Barrage <em>and</em> Bastion from that report
+  is direct evidence they are <b>not present in the live build</b> — they have no telemetry hook, exactly as
+  they have no combat code. Conversely the report re-confirms the live module roster (Primordial Collapse,
+  Negative Mass Projector, Orbital Augment, Death Penalty) that the four candidates sit apart from.</p>
+</div>
+
+<div class="card hi">
+<h3>The module catalog, decoded — how epic modules actually ship</h3>
+<p>The deep-dive decoded the client's own module catalog: the scene object <code class="k">ModuleManager</code>
+carries a serialized <code class="k">modulesInfo[]</code> identity table of <b>49 slots</b> (index 0 = none), with a
+parallel <code class="k">moduleIcons[]</code> sprite table whose asset names identify every slot. The layout is:</p>
+<ul class="tight">
+  <li><b>Index 1–40:</b> the base roster, in <b>type-encoded sprites</b> — <code class="k">cannon_common_1/2</code>,
+      <code class="k">cannon_rare_1…4</code>, <code class="k">cannon_epic_1…4</code>, then the same for armor,
+      generator, core. So the base 40 (10 per type: 2 common + 4 rare + 4 epic) sit in four type-blocks and the
+      type is <em>client-authored in the sprite name</em>.</li>
+  <li><b>Index 41–44:</b> a later block of four appended epics — sprites named after the modules themselves
+      (<code class="k">Shrink Ray</code>, <code class="k">Sharp Fortitude</code>, <code class="k">Project Funding</code>,
+      <code class="k">Magnetic Hook</code>), i.e. <em>not</em> type-encoded.</li>
+  <li><b>Index 45–48:</b> the newest block — <code class="k">Amplifying_Strike_1_0</code>,
+      <code class="k">Orbital_Augment_4_0</code>, <code class="k">Restorative_Boost_5_0</code>,
+      <code class="k">Primordial_Collapse_5_1</code>.</li>
+</ul>
+<p>That is all 24 live unique-effect epics, and it shows the shipping pattern directly in client data: <b>new epic
+modules are appended to the catalog in blocks of four</b>. Three further facts sharpen the picture:</p>
+<ul class="tight">
+  <li>The serialized catalog is <b>byte-identical across all six dumped builds</b> (27.4.5 → 28.3.0, 10,364 bytes)
+      — no module identity has been added in the entire observed window; the 45–48 wave predates 27.4.5.</li>
+  <li>The player-save ground truth agrees: every module the save has ever dropped, held or equipped has
+      <code class="k">infoIndex ≤ 48</code>.</li>
+  <li>There are <b>no slots 49–52</b> in 28.3.0 — the four unreleased effect names exist only in localization,
+      not yet as catalog identities (consistent with their missing combat code).</li>
+</ul>
+<p class="small" style="margin-bottom:0"><b>What this proves vs. infers.</b> The client <em>proves</em>: the catalog
+is 49 identities appended in <b>blocks of four</b>; the base 40 are type-encoded; the 41–48 additions are
+module-named; and the four unreleased effects have <em>no</em> identity slot yet (so the next observable move is the
+catalog growing 49 → 53). It does <b>not</b> prove the appended blocks are one-per-type — the catalog's own
+<code class="k">type</code> field is zeroed (remote-config-fed) and the appended sprites are module-named, so their
+type comes from mapping each module to its type via the <b>community roster (a secondary source)</b>. Doing so, both
+appended blocks resolve to one per type, in the same Cannon→Armor→Generator→Core order as the base — which makes a
+one-per-type split for Acceleration Augment / Sentry Protocol / Gilded Sniper / Tactical Barrage the <b>most likely</b>
+next layout, but as a wiki-backed inference over a two-block sample, not a client-proven fact. Net: the block-of-four
+appending robustly strengthens <em>type = module</em>; the per-type <em>split</em> is a supported inference, not
+settled. Balance values in the shipped catalog are zeroed (remote-config at runtime); identities and counts are
+client-authored and diffable.</p>
+</div>
+
+<!-- ============================ 02 GUARDIAN ABILITY CHIPS ============================ -->
+<h2><span class="n">02</span>Guardian ability chips — the roster gap</h2>
+<p class="lead">Separately, the Guardian (a Guild-exclusive companion) selects an <b>ability chip</b> per slot, typed by
+<code>enum ChipType</code>. The enum declares <b>ten</b> abilities; the live game exposes <b>six</b>, released
+through the Guild Shop across seasons (Summon = Season 5, Scout = Season 7). Every one of the ten has a complete
+English description, which lets the missing four be identified. A community reference independently confirms the
+live six and — decisively — stores Bounty's data under the internal name "Steal", verifying the slot-0 reskin.</p>
+
+<div class="card hi">
+<table>
+<thead><tr><th>ChipType</th><th>Displayed as</th><th>Effect (from localization)</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td><code>Steal</code> = 0</td><td><b>Bounty</b></td><td>Places a Bounty on a nearby non-Common enemy; grants bonus coins on kill <span class="small">(confirmed: the wiki stores Bounty under "Chips/Steal")</span></td><td><span class="tag t-live">Live</span></td></tr>
+<tr><td><code>Attack</code> = 2</td><td>Attack</td><td>Attacks nearby enemies for a % of missing health (50% vs bosses)</td><td><span class="tag t-live">Live</span></td></tr>
+<tr><td><code>Ally</code> = 5</td><td>Ally</td><td>Converts some enemies into allies; their damage heals instead</td><td><span class="tag t-live">Live</span></td></tr>
+<tr><td><code>Fetch</code> = 6</td><td>Fetch</td><td>Retrieves hidden loot (Coins, Gems, Medals, Shards, Modules)</td><td><span class="tag t-live">Live</span></td></tr>
+<tr><td><code>Summon</code> = 7</td><td>Summon</td><td>Spawns enemies; grants bonus cash on kill during the summon window</td><td><span class="tag t-live">Live</span></td></tr>
+<tr><td><code>Scout</code> = 8</td><td>Scout</td><td>Scouts on-screen enemies; scouted enemies count as further for damage calc</td><td><span class="tag t-live">Live</span></td></tr>
+<tr><td><code>Repair</code> = 9</td><td>Repair</td><td><b>Heals a percentage of the Wall's health on activation; allows Wall Overheal</b> <span class="id">(term&nbsp;3587)</span></td><td><span class="tag t-soon">Staged</span></td></tr>
+<tr><td><code>Catch</code> = 1</td><td>Catch</td><td>Attempts to catch enemy projectiles before they hit the tower <span class="id">(term&nbsp;2490)</span></td><td><span class="tag t-dorm">Dormant</span></td></tr>
+<tr><td><code>Scare</code> = 3</td><td>Scare</td><td>Scares nearby enemies, causing them to flee <span class="id">(term&nbsp;2492)</span></td><td><span class="tag t-dorm">Dormant</span></td></tr>
+<tr><td><code>Rush</code> = 4</td><td>Rush</td><td>Increases the speed of the wave timer <span class="id">(term&nbsp;2493)</span></td><td><span class="tag t-dorm">Dormant</span></td></tr>
+</tbody>
+</table>
+<p class="small"><b>Reading:</b> the six live abilities occupy six enum slots (slot 0 reskinned from "Steal"
+to "Bounty"). The remaining four are the <b>future-chip pool</b>; none has a community wiki page
+(<code>Chips/Repair</code>, <code>Chips/Catch</code>, <code>Chips/Scare</code>, <code>Chips/Rush</code> all
+return "missing"), consistent with none being live. <b>Repair</b> is the highest enum value <em>and</em> the
+newest localization term (3587, alongside other freshly-authored content) — the strongest candidate for the next
+seasonal chip. <b>Catch / Scare / Rush</b> carry older term IDs (2489–2493) and no active combat code: long-defined
+but unshipped — either awaiting a future season or shelved. Given the roughly one-chip-per-few-seasons cadence,
+these are queued rather than imminent.
+<span class="cf cf-high">Repair staged: High</span> <span class="cf cf-moderate">Catch/Scare/Rush cut: Moderate</span></p>
+<p class="small"><b>Cross-version refinement.</b> The six-build <em>code</em> diff shows
+<code class="k">ChipType</code> held the same 10 members (None + Steal…Scout + the dormant trio) from 27.4.5
+through 28.2.2; the <code class="k">Repair</code> member itself was only <b>added to the enum in 28.3.0</b> —
+one version after its localization term (3587, new in 28.2.2). Repair has therefore advanced a concrete step
+(term → enum slot) while still lacking combat code; the staged-not-live verdict stands, but it is visibly
+moving through the pipeline. The player save corroborates the live roster: chip-unlock flags are populated only
+for the six live abilities (this player owns five; Bounty is purchasable but unowned), with
+Catch/Scare/Rush/Repair all locked. <code class="k">GuardianChips</code> itself kept the same 7-field shape
+across all six builds — no structural chip rework is staged.</p>
+</div>
+
+<!-- ============================ 03 BASTION ============================ -->
+<h2><span class="n">03</span>The Bastion card <span class="cf cf-high" style="vertical-align:middle">High</span></h2>
+<p class="lead">A new <b>activated defensive card</b>, authored as one contiguous block at the newest end
+of the localization table (terms 3660–3671) — including a full mastery, description and research hook.
+Card values are delivered from remote configuration at runtime, so no static numbers ship in the client;
+the qualitative design, however, is complete.</p>
+
+<div class="card hi">
+<table>
+<thead><tr><th>Component</th><th>Text</th><th class="id">Term</th></tr></thead>
+<tbody>
+<tr><td><b>Name</b></td><td>Bastion</td><td class="id">3660</td></tr>
+<tr><td><b>Active effect</b></td><td>"On Activation: Blocks {0} of incoming damage, lasting for {1} waves."</td><td class="id">3661</td></tr>
+<tr><td><b>Recharge</b></td><td>"Bastion will recharge after a number of waves." (Recharge Bastion / Bastion Refresh)</td><td class="id">3668–3670</td></tr>
+<tr><td><b>Mastery</b></td><td>Lasting Defenses — "Increases the card's wave duration and unlocks Lasting Defenses research."</td><td class="id">3662–3667</td></tr>
+</tbody>
+</table>
+<p class="small"><b>Design read:</b> a survivability card that periodically absorbs a percentage of incoming
+damage over several waves, rechargeable, deepened by a "Lasting Defenses" mastery that extends its uptime
+and opens a research node. Its term IDs sit immediately before the block of empty reserved slots — among
+the very last things authored in this build.</p>
+<p class="small"><b>Roster cross-check.</b> The live card set is <b>31 cards, each with a documented
+Card&nbsp;Mastery</b>. Neither <b>Bastion</b> nor its <b>Lasting Defenses</b> mastery appears in that live
+mastery roster — so Bastion is the unreleased <b>32nd</b> card. This supplies external confirmation that
+card names never provide in-code (a live mastery such as "Blast Zone" is likewise code-invisible), so
+readiness is judged by roster + term recency, and both now agree.</p>
+</div>
+
+<!-- ============================ 04 RELICS ============================ -->
+<h2><span class="n">04</span>Relics — newest theme in development <span class="cf cf-high" style="vertical-align:middle">High</span></h2>
+<p class="lead">Relics are passive buffs unlocked mainly through timed events, tournament tiers, guild seasons
+and anniversaries. The client's <code>Relic</code> enum holds <b>305</b> entries; a community relic list
+documents <b>278</b>. The client therefore runs ~27 relics ahead of public documentation — mostly live-but-
+undocumented recent event sets — but the enum <em>tail</em> is the signal.</p>
+<div class="card hi">
+<p style="margin-top:0">The enum tail resolves into themed sets of four (each a Rare / Rare&#8209;premium / Epic /
+Epic&#8209;premium event bundle): Prismatic (280–283), Space (284–287), Ancient/Hunter (288–295),
+Cat/Celestial (296–299), then Tier 22–24 milestone relics (300–302, live). The final two entries —
+<b>Manta&nbsp;Ray (303)</b> and <b>Pearl&nbsp;Shell (304)</b> — are a <em>partial</em> set.</p>
+<table>
+<thead><tr><th>Localization (terms 3672–3675)</th><th>Type</th><th>In Relic enum?</th></tr></thead>
+<tbody>
+<tr><td>Seahorse</td><td>cosmetic (Spine skin/background)</td><td>no</td></tr>
+<tr><td>Coral Reef</td><td>cosmetic (Spine skin/background)</td><td>no</td></tr>
+<tr><td><b>Manta Ray</b></td><td>relic</td><td>yes — 303 (last-but-one)</td></tr>
+<tr><td><b>Pearl Shell</b></td><td>relic</td><td>yes — 304 (final entry)</td></tr>
+</tbody>
+</table>
+<p class="small">This <b>ocean/reef bundle</b> is authored at the very newest end of localization — sandwiched
+between the Bastion card (3660) and the unreleased module candidates (3685–3688) — and, unlike every live relic,
+has <b>no associated event or unlock text</b> yet (the old "Ocean Night" / "Deep Sea" events are unrelated, at
+far lower term IDs). It sits in the same freshly-authored cluster as the other staged content, marking it as the
+next / in-development relic theme rather than a shipped one. <span class="tag t-dev">In development</span></p>
+</div>
+
+<!-- ============================ 05 SHIPPED IN 28.3 ============================ -->
+<h2><span class="n">05</span>Already shipped in 28.3 (baseline)</h2>
+<p class="lead">The following were <b>released</b> in build 28.3 and are live. They are listed to anchor the
+timeline and separate current content from the staged items above.</p>
+<div class="grid">
+  <div class="card">
+    <h3 style="margin-top:0">New elite enemies <span class="tag t-live">Live</span></h3>
+    <p class="small"><code>EnemyType</code> ends with <code>Saboteur</code>, <code>Commander</code>,
+    <code>Overcharge</code> — each with its own Ultimate, Labs and (for Overcharge) a particle controller.
+    Fully implemented and shipped.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Tiers 22–24 <span class="tag t-live">Live</span></h3>
+    <p class="small">"T:XXII Vortex", "T:XXIII Stellar", "T:XXIV Cosmic" — with matching relic entries and
+    "Beat wave 4,500 in Tier 22/23/24" milestones.</p>
+  </div>
+</div>
+
+<!-- ============================ 06 VERSION-HISTORY CALIBRATION ============================ -->
+<h2><span class="n">06</span>Version-history calibration</h2>
+<p class="lead">To ground the projections, the localization term tables of <b>six builds</b> (27.4.5 → 27.5.2 →
+28.0.7 → 28.1.0 → 28.2.2 → 28.3.0) were extracted and diffed. This measures authoring velocity and — by finding
+when past features were <em>staged</em> versus when they went <em>live</em> — calibrates the staged→live lead time.</p>
+
+<div class="card">
+<h3 style="margin-top:0">Authoring velocity (filled localization terms per build)</h3>
+<table>
+<thead><tr><th>Build</th><th>Filled terms</th><th>Δ added</th><th>Δ text-changed</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>27.4.5</td><td>3,290</td><td>—</td><td>—</td><td>oldest build on the mirror</td></tr>
+<tr><td>27.5.2</td><td>3,336</td><td>+46</td><td>~6</td><td>reserved slots expanded to 3,809</td></tr>
+<tr><td>28.0.7</td><td>3,466</td><td>+130</td><td>~28</td><td></td></tr>
+<tr><td>28.1.0</td><td>3,539</td><td>+73</td><td><b>~136</b></td><td>mass effect-text standardisation (incl. the four module rewrites)</td></tr>
+<tr><td>28.2.2</td><td>3,642</td><td>+103</td><td>~27</td><td></td></tr>
+<tr><td>28.3.0</td><td>3,684</td><td>+42</td><td>~7</td><td>current build</td></tr>
+</tbody>
+</table>
+<p class="small">~40–130 new terms per minor version (avg ≈ 80), with roughly monthly minor releases. Correction
+surfaced by the diff: the four module effect-text rewrites landed in <b>28.1.0</b> (the 136-change build), not
+28.3; the modules themselves predate the window (present since ≥27.4.5).</p>
+</div>
+
+<div class="card hi">
+<h3 style="margin-top:0">Staged → live lead time (observed)</h3>
+<table>
+<thead><tr><th>Feature</th><th>Staged (first in localization)</th><th>Went live</th><th>Lead</th></tr></thead>
+<tbody>
+<tr><td>Tiers 22–24 (relics/milestones)</td><td>28.2.2 (as "Atomic/Cyber/Eclipse")</td><td>28.3.0 (renamed Vortex/Stellar/Cosmic)</td><td><b>~1 version</b></td></tr>
+<tr><td>Saboteur / Commander / Overcharge enemies</td><td>names by 27.4.5; <em>finalised</em> (labs added) 28.3.0</td><td>28.3.0</td><td>release tracks <em>finalisation</em>, not first-appearance</td></tr>
+<tr><td>Repair Guardian chip</td><td>28.2.2</td><td>not live as of 28.3.0</td><td><b>2+ versions, dormant</b></td></tr>
+</tbody>
+</table>
+<p class="small">Two lessons: (1) a complete, freshly-finalised feature typically ships <b>~1 version</b> later;
+(2) localization can run many versions <em>ahead</em> of release, so first-appearance alone is not an "imminent"
+signal — completeness + supporting terms (labs/UI) are.</p>
+</div>
+
+<!-- ============================ 07 PROJECTION ============================ -->
+<h2><span class="n">07</span>Projected release window <span class="cf cf-tentative" style="vertical-align:middle">Tentative</span></h2>
+<div class="callout">
+<p style="margin-top:0"><b>Basis.</b> All four staged items first appear in <b>28.3.0</b> (confirmed by the diff — none
+existed in 28.2.2). Applying the calibrated ~1-version lead for complete features, and longer for incomplete ones:</p>
+<div class="verproj">
+  <div class="v">~ v28.4</div>
+  <div><b>Bastion</b> card and the <b>ocean/reef relics</b> — localization is <em>complete</em> as of 28.3.0
+    (Bastion has full name/mastery/research; the relics have names + enum slots). By the Tiers-22–24 precedent
+    (staged 28.2.2 → live 28.3.0), complete-in-N → live-in-N+1 puts these at the next minor build.</div>
+  <div class="v">v28.4 – v29.0</div>
+  <div>The four <b>module unique-effects</b> — staged 28.3.0 but <em>incomplete</em> (2 of 4 effect texts written,
+    no code). They need an authoring-completion pass first, so they trail Bastion by one or more builds.</div>
+  <div class="v">season-gated</div>
+  <div>The <b>Repair</b> Guardian chip — already 2 versions dormant (staged 28.2.2), and chips ship on the Guild
+    <em>season</em> cadence rather than per-build. Queued, not imminent.</div>
+</div>
+<p class="small" style="margin-bottom:0"><b>Caveat:</b> estimates from data completeness and measured version
+cadence, not a roadmap or server signal. Order may shift; features can be delayed, bundled, or cut (cf. the
+long-dormant Catch/Scare/Rush chips and the vestigial Onyx league).</p>
+</div>
+
+<!-- ============================ 08 DEEP-DIVE EVIDENCE BASE ============================ -->
+<h2><span class="n">08</span>Deep-dive: expanded evidence base</h2>
+<p class="lead">The deep-dive extends the survey from one dumped build plus localization tables to a full
+multi-source cross-section. Everything below rests on four pillars.</p>
+<div class="card">
+<ul class="tight">
+  <li><b>All six builds fully dumped.</b> Il2CppInspectorRedux now produced complete C# metadata dumps for
+      27.4.5, 27.5.2, 28.0.7, 28.1.0, 28.2.2 <em>and</em> 28.3.0 — enum members and class fields can be diffed
+      per version, a far stronger signal than localization adjacency. (The 27.x–28.2 builds run Unity 2021.3;
+      the engine itself jumped to Unity 6000.3 at 28.3.0.)</li>
+  <li><b>Scene catalogs decoded.</b> The serialized MonoBehaviours that hold each system's data tables
+      (<code class="k">ModuleManager</code>, <code class="k">Lab</code>, <code class="k">Cards</code>,
+      <code class="k">Bots</code>, <code class="k">ThemeManager</code>, tech-tree/tournament/guild managers)
+      were parsed out of the Unity scene files for multiple builds. Balance <em>values</em> in these assets are
+      zeroed — the game feeds them from remote config at runtime — but array sizes, identity tables and icon
+      references are authored in the client and diff cleanly across versions.</li>
+  <li><b>A real player save as live-state ground truth.</b> A current player profile (gzip-compressed .NET
+      BinaryFormatter stream of <code class="k">SaveLoad.PlayerData</code>) was fully deserialized — all
+      <b>737 fields with values</b> (§10).</li>
+  <li><b>Targeted native disassembly.</b> For the damage/defense question, key methods were disassembled from
+      the ARM64 binary itself, recovering one core formula exactly as compiled (§09).</li>
+  <li><b>Expanded community corpus.</b> ~80 additional wiki pages fetched via the MediaWiki API: full lab
+      roster (164 documented labs), theme roster (145 documented themes), all five per-bot pages, milestones
+      1–18, events, guilds, enemies, and the damage-formula page — used as the live-roster disambiguator.</li>
+</ul>
+</div>
+
+<!-- ============================ 09 DAMAGE & DEFENSE ALGORITHMS ============================ -->
+<h2><span class="n">09</span>Damage &amp; defense algorithms, as coded</h2>
+<p class="lead">IL2CPP stub dumps contain signatures and fields but no method bodies, so formulas were recovered
+from three converging sources: named aggregation fields in code, targeted ARM64 disassembly, and the
+community-documented formulas as corroboration. One algorithm — incoming damage reduction — was read directly
+from machine code.</p>
+
+<div class="card hi">
+<h3>Damage taken by the tower (recovered from disassembly)</h3>
+<p><code class="k">Enemy.CalculateDamageReductionResult(double incomingDamage)</code> was disassembled from
+<code class="k">libil2cpp.so</code> (608 bytes at RVA 0x021BB918). The compiled math is, exactly:</p>
+<div class="quote">damageAfterPct = incoming × (1−chainThunder) × (1−chronoField) × (1−flameBot) ×
+(1−magicOrb) × (1−primordialCollapse) × (1−defensePercent)<br>
+finalDamage = damageAfterPct − defenseAbsolute&nbsp;&nbsp;·&nbsp;&nbsp;absorbed = min(defenseAbsolute, damageAfterPct)</div>
+<p>Every term maps to a named field: the six fractional reductions fill the
+<code class="k">DamageReductionResult</code> struct (<code class="k">chainThunderBlocked</code>,
+<code class="k">chronoFieldBlocked</code>, <code class="k">flameBotBlocked</code> — read via
+<code class="k">GetFlameBotDamageReduction()</code> — <code class="k">magicOrbBlocked</code>,
+<code class="k">primordialCollapseBlocked</code>, <code class="k">defensePercentBlocked</code>,
+<code class="k">defenseAbsoluteBlocked</code>), and the absolute term is <code class="k">Main.defenseAbs</code>
+(offset 0x438) with the percentage source <code class="k">Main.defenseRel</code> (0x440). Two properties are
+therefore established <em>as compiled</em>: <b>all percentage-based mitigation stacks multiplicatively</b> (never
+additively), and <b>Defense Absolute is applied after the entire percentage layer</b>, floored so it can only
+absorb what remains. (The exact curve converting <code class="k">defenseRel</code> into its fraction runs through
+one helper call with a baked constant — plausibly a cap/diminishing step — and was not fully traced; noted as the
+one residual unknown.)</p>
+<p class="small"><b>Cross-version:</b> the <code class="k">DamageReductionResult</code> struct and this
+six-source pipeline <b>first appear in 28.0.7</b> — the damage-taken path was formalized in the same build that
+shipped the bot rework and Dissonance (before that, no such struct existed). It is unchanged 28.0.7 → 28.3.0.</p>
+</div>
+
+<div class="card">
+<h3>Damage dealt by the tower (field-level reconstruction)</h3>
+<p>Outgoing damage is aggregated into <code class="k">Main.damage</code> by
+<code class="k">CalculateDamageUpgradeBonuses()</code> (body native, not disassembled — stated assumption). The
+contributing layers are all present as named code entities, and they match the community-documented formula
+<span class="id">(wiki "Damage" page)</span>:</p>
+<div class="quote">Damage = Workshop × Lab × Damage&nbsp;Card × (1 + Σ Relics) × (1 + Cannon-module benefit) ×
+Enhancement × Perk&nbsp;&nbsp;(+ Berserker, capped at +700%)</div>
+<ul class="tight">
+  <li><b>Workshop</b> — <code class="k">AutoplayerProfile</code> upgrade levels (damage/crit/etc.).</li>
+  <li><b>Enhancements</b> — dedicated fields on <code class="k">Main</code>:
+      <code class="k">damageEnhancement</code>, <code class="k">criticalMultEnhancement</code>,
+      <code class="k">superCritMultEnhancement</code>, …</li>
+  <li><b>Modules</b> — <code class="k">ModuleManager.EquippedCannonBenefit</code> plus ~60 per-stat properties
+      (AttackSpeed → SpotlightQuantity) feeding substat bonuses.</li>
+  <li><b>Crit ladder</b> — <code class="k">criticalChance/criticalMult/superCritChance/superCritMult</code>
+      with <code class="k">superCritGuaranteed</code> (e.g. Being Annihilator's 5 guaranteed super-crits is a
+      compiled constant: <code class="k">BEING_ANNIHILATOR_GUARANTEED_SUPER_CRITS = 5</code>).</li>
+  <li><b>Temporary multipliers</b> — <code class="k">amplifyingStrikeDamage</code>, Berserker, Demon Mode.</li>
+</ul>
+<p class="small">Enemy-side scaling lives in <code class="k">Main.currentWaveBaseHealth /
+currentWaveBaseDamage</code> with per-wave growth (documented +4%/wave) and the Enemy Attack/Health
+<em>level-skip</em> workshop stats subtracting growth ticks.</p>
+</div>
+
+<div class="card">
+<h3>Cross-version changes in the combat/stat layer</h3>
+<ul class="tight">
+  <li>The run-telemetry enum (<code class="k">StatValueType</code>) went <b>91 → 140 members in 28.0.7</b> (full
+      renumbering: per-source "EnemiesTagged/Destroyed" channels, blocked-damage channels, Golden Combo stats) —
+      the same build as the damage-taken rework. It then gained exactly <b>3 members in 28.3.0</b>:
+      <code class="k">RecoveryPackagesRegen</code>, <code class="k">EnemiesDestroyedInBlackhole</code>,
+      <code class="k">EnemiesDestroyedInOrbs</code> — new stat channels, not new mechanics.</li>
+  <li><b>No damage/defense-relevant enum or struct changed between 28.2.2 and 28.3.0</b> beyond those three
+      telemetry channels — there is no staged combat-formula rework in the current client.</li>
+  <li>None of the four unreleased effect names has a stat channel in <em>any</em> of the six builds — the
+      readiness test stays negative across the whole window.</li>
+</ul>
+</div>
+
+<!-- ============================ 10 PLAYER PROFILE ============================ -->
+<h2><span class="n">10</span>The player profile as live-state ground truth</h2>
+<p class="lead">A real, current player save was fully deserialized (gzip → .NET BinaryFormatter stream → all
+fields with values) and mapped onto the dumped <code class="k">SaveLoad.PlayerData</code> class.</p>
+<div class="card">
+<h3>Schema result: exact match, zero drift</h3>
+<p>The save serializes <b>737 named fields — exactly the 737 fields of the 28.3.0
+<code class="k">PlayerData</code> class</b>, no more, no fewer. The save was written by the current client, and
+the code-vs-save schema diff shows <b>no code-only fields</b>: nothing in the current save schema is staged
+ahead of the shipped class. This makes the profile a clean populated/unpopulated oracle for the readiness test.</p>
+<h3>What the values corroborate (selection)</h3>
+<table>
+<thead><tr><th>System</th><th>Save evidence</th><th>Reading</th></tr></thead>
+<tbody>
+<tr><td>Modules</td><td>Every drop/equip record has <code class="k">infoIndex ≤ 48</code>; pity counters
+  (79/150, 2/10) mid-cycle</td><td>Live catalog ends at 48 — no hidden 49–52 drops</td></tr>
+<tr><td>Guardian chips</td><td>Unlock flags true only for live abilities; Catch/Scare/Rush/Repair false;
+  chip levels = 10 chips × 3 benefit slots</td><td>Matches the live-6 roster exactly</td></tr>
+<tr><td>Labs</td><td><code class="k">researchLevel[250]</code>, highest engaged index 193</td>
+  <td>~194 live researches ≈ wiki roster (164 lines, expanding per-card masteries); slots 195–249 are empty
+  headroom, not staged labs</td></tr>
+<tr><td>Cards</td><td>Arrays sized 40; unlocked indices reach 34</td><td>40-slot capacity (stable since 27.4.5);
+  Bastion still the only staged identity</td></tr>
+<tr><td>Themes</td><td>Random-rotation defaults mark ~80 towers / ~50 backgrounds as existing; player owns
+  27/23</td><td>Live cosmetic roster outruns the wiki's 68/47 — undocumented, not unreleased</td></tr>
+<tr><td>Bots</td><td>Per-bot preset structs incl. <code class="k">plusUnlocked/plusLevel</code>;
+  <code class="k">synchronicityBots[5]</code>; beta-refund counters
+  (<code class="k">stonesSpentOnBetaSynchronicity</code>)</td><td>Bot+/Synchronicity fully live; refund fields
+  are remnants of their beta, not upcoming content</td></tr>
+<tr><td>Assist modules</td><td><code class="k">assistModuleSlots[4]</code> present, locked for this player</td>
+  <td>Live (Tier-19 gate) — populated schema, not staged</td></tr>
+</tbody>
+</table>
+<p class="small" style="margin-bottom:0">Negative result worth stating: the profile contains <b>no populated
+field for any feature classified as unreleased</b> in this report — the staged set (four effects, Bastion,
+ocean relics, Repair) is exactly the set the live state knows nothing about.</p>
+</div>
+
+<!-- ============================ 11 SYSTEM-BY-SYSTEM SURVEY ============================ -->
+<h2><span class="n">11</span>System-by-system survey (six-build cross-version)</h2>
+<p class="lead">Each system was checked two ways: for staged content in 28.3.0, and for what actually changed
+across 27.4.5 → 28.3.0. "Clean" = no unreleased content signal in the current build.</p>
+
+<div class="card">
+<h3>Surveyed clean — structurally frozen across all six builds</h3>
+<table>
+<thead><tr><th>System</th><th>Evidence</th><th>Cross-version result</th></tr></thead>
+<tbody>
+<tr><td><b>Workshop + Enhancements</b></td><td><code class="k">AutoplayerProfile</code>: 258 fields</td>
+  <td>Identical in all six builds — no new upgrade, no staged workshop stat</td></tr>
+<tr><td><b>The Vault</b></td><td><code class="k">TechTreeStat</code> 62 nodes, <code class="k">TechTreeType</code>
+  {Tower, Utility}</td><td>Identical in all six builds — no new node, no third tree</td></tr>
+<tr><td><b>Currencies</b></td><td><code class="k">CurrencyType</code> 12, <code class="k">DevPanelCurrencyTypes</code>
+  16</td><td>Identical in all six builds — no staged currency</td></tr>
+<tr><td><b>Ultimate Weapons / UW+</b></td><td>9 + 9 rosters; <code class="k">ultimateWeaponPlusName</code>,
+  per-ability fields (<code class="k">smiteHits</code>, Golden Combo)</td>
+  <td>Present since 27.4.5; no roster change in the window; no staged UW</td></tr>
+<tr><td><b>Tournaments</b></td><td>6 leagues; Heat/Overheat terms (3272–3285) since ≤27.4.5</td>
+  <td>No new bracket in any build; battle-conditions code consolidated into
+  <code class="k">BattleConditionsSnapshot</code> (Heat + Overheat lists) in 28.0.7 — a refactor of live
+  mechanics, not new content</td></tr>
+<tr><td><b>Module substats</b></td><td><code class="k">SubstatsCluster</code> 74 kinds,
+  <code class="k">EffectRarity</code> 6, rarity ladder 16</td><td>Identical in all six builds</td></tr>
+<tr><td><b>Enemies</b></td><td><code class="k">EnemyType</code> 13 members</td>
+  <td>Identical in all six builds — Saboteur/Commander/Overcharge sat in the enum since ≤27.4.5 and only
+  <em>activated</em> in 28.3.0: enum presence alone says nothing about release; activation does</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="card">
+<h3>Labs / Laboratory</h3>
+<p>The lab catalog is a 5-bay, slot-indexed research table. Capacity went <b>240 → 250 slots in 28.0.7</b>
+(alongside that build's feature wave) and is unchanged since. The wiki documents <b>164 labs</b> across 11
+categories; counting the per-card mastery labs individually this is ≈194 effective researches — matching the
+save's highest engaged research index (193). <b>Slots 195–249 are pre-allocated headroom, not staged labs.</b>
+The newest lab content is itself live: the four <b>Dissonant Echo</b> labs and two <b>Bot Bot</b> labs (both
+28.0). The 28.3.0 term batch contains no new lab strings — <b>no lab research is staged in the current
+build</b>.</p>
+</div>
+
+<div class="card">
+<h3>Bots — a completed rework, nothing staged</h3>
+<p>28.0.7 was the bot watershed, all of it now live: <code class="k">BotType</code> gained its 5th member
+(<b>Bot Bot</b>); the <code class="k">Bots</code> class went 21 → 40 fields (preset system, per-bot
+<code class="k">UserBotData</code>, cooldown cache, <code class="k">migratedBotDataToV28</code>); the <b>Bot+</b>
+layer arrived (five abilities — Wildfire, Titan Shock, Bonus Cells, Echoing Shot, Maximum Power — terms
+3345–3364, with Titan Shock's slow logic compiled into <code class="k">Enemy</code>); and <b>Synchronicity</b>
+(synced bot pathing, 2→5 slots) landed with its term cluster (3379–3406). One transient field
+(<code class="k">numSyncedBotsReachedDestination</code>, 28.0.7–28.1.0) was removed again by 28.2.2 — the only
+code retreat observed anywhere in the window. Nothing bot-related is staged in 28.3.0.</p>
+</div>
+
+<div class="card">
+<h3>Themes &amp; Songs</h3>
+<p>Cosmetics are four 100-slot unlock tables (tower / background / menu / profile-banner; capacity was 80 up to
+28.2.2, <b>bumped to 100 in 28.3.0</b> — headroom, all new slots empty) plus 21 Guardian skins. Roughly
+<b>80 towers and 50 backgrounds exist</b> in the live build vs. 68/47 documented on the wiki — the excess is
+recent event/guild sets running ahead of documentation, not staged content. Every event ships a paired
+tower+background+relic-pair set, visible as 4-name localization clusters per build (e.g. Nature's Fury / Synapse
+/ Viral / Magma sets in 28.0.7). The one genuinely in-development cosmetic set remains the <b>ocean/reef</b>
+cluster from §04 (Seahorse + Coral Reef Spine skins, Manta Ray + Pearl Shell relics). <b>Songs:</b> the music
+system's entire vocabulary (SONG / Songs / Loop Song / purchase prompt / "Theme &amp; Song Coin Bonus") is
+unchanged from 27.4.5 through 28.3.0; songs are a small purchasable set (event shop, +coin bonus) with no track
+names in data and <b>no staged song content</b>.</p>
+</div>
+
+<div class="card">
+<h3>Relics — the complete arrival timeline</h3>
+<p>The <code class="k">Relic</code> enum's growth, per build: <b>255 → 257 (27.5.2) → 273 (28.0.7) → 275
+(28.1.0) → 301 (28.2.2) → 306 (28.3.0)</b>. Every addition is named and dated: 27.5.2 added Perfect Catch +
+Collector's Spirit; 28.0.7 the four event quads (Nature's Fury/Storm, Synapse/Neuron, Viral/Immunization,
+Magma/Obsidian sets); 28.1.0 Magic Cards + Dangerous Tricks; 28.2.2 a 26-relic batch (Party, Mining/Meteor,
+Prismatic/Rainbow, UFO/Nebula, Ancient/Hunter and Cat-event sets); 28.3.0 added <b>Tier 22–24</b> (now live) and
+<b>Manta Ray + Pearl Shell</b> — the ocean pair, still with no unlock text and no event wiring: the only
+in-development relics in the client. The save's relic-state array (305 tracked states) shows the player simply
+hasn't earned the newest sets — no contradiction with the staged verdict.</p>
+</div>
+
+<div class="card">
+<h3>Cards</h3>
+<p>Card capacity has been <b>40 slots since at least 27.4.5</b> (identical array sizes in every build); live
+identities reach index 34, and <b>Bastion remains the only staged card</b> (full data since 28.3.0, absent from
+the 31-card mastery roster). Card <em>values</em> are remote-config; the client only stages identity, text and
+mastery hooks — all of which Bastion already has, keeping it the most release-ready item in the staged set.</p>
+</div>
+
+<div class="card">
+<h3>Localization: language changes &amp; patterns</h3>
+<ul class="tight">
+  <li><b>Slot economics.</b> The I2 term table was re-allocated once in the window (3,308 → 3,809 slots at
+      27.5); since then all authoring fills pre-allocated <code class="k">#VALUE!</code> slots — the filled-count
+      watermark (3,290 → 3,684) is the reliable authoring clock, ~40–130 terms per minor version.</li>
+  <li><b>Feature batches are contiguous ID clusters</b> authored in one pass: Dissonance + Bot+/Synchronicity +
+      Bot Bot labs at 3330–3435 (28.0.7); the staged cluster 3660–3690 (Bastion → ocean relics → four effects)
+      at 28.3.0. Cluster adjacency identifies the wave, not the feature type — the staged cluster spans three
+      different systems.</li>
+  <li><b>Mass rewording waves.</b> 28.1.0 changed ~136 existing terms in one pass (including the four
+      pre-existing module effect texts) — text edits are batch copy-editing events, not release signals.</li>
+  <li><b>Rename-at-release.</b> Content can be authored under working names and renamed when it ships (Tiers
+      22–24: Atomic/Cyber/Eclipse in 28.2.2 → Vortex/Stellar/Cosmic live in 28.3.0) — staged names are not
+      final.</li>
+  <li><b>Release tracks finalization, not first appearance.</b> Enemy names sat in localization from ≤27.4.5
+      (and in <code class="k">EnemyType</code> just as long) yet shipped in 28.3.0; the trigger signal is the
+      supporting-content pass (labs, UI strings), never the name itself.</li>
+</ul>
+</div>
+
+<footer>
+  Neutral technical documentation — findings derived solely from static analysis of the publicly
+  distributed 28.3.0 client, cross-checked against public community documentation. No live services were
+  queried. Enum names, field names and term IDs are quoted verbatim from the client's own metadata.
+  Compiled for research reference only.
+</footer>
+
+</div>
+</body>
+</html>
